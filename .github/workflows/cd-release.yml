@@ -1,0 +1,141 @@
+name: "CD - Release"
+
+# Inert until the first release is decided. Three things keep it from publishing:
+#   1. Every job runs only when the repository variable RELEASES_ENABLED is "true".
+#   2. No npm trusted publisher exists for these packages, and the workflow has no npm token.
+#   3. Every package is `"private": true`, which npm refuses to publish.
+# TODO before the first release: settle the GitHub org, the npm scope and the package
+# names (here, in release-please-config.json and in each package.json); add a trusted
+# publisher on npm for each package, bound to this file and its environment; remove the
+# `private` flags; then set RELEASES_ENABLED.
+
+on:
+  push:
+    branches: [main]
+  # Manual republish of an existing tag. npm trusted publishing checks the filename of
+  # the workflow that ran `pnpm publish`, so retries live in this file too.
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to republish"
+        required: true
+        type: choice
+        options:
+          - "typespec-sdkgen"
+          - "typespec-sdkgen-zod"
+          - "typespec-sdkgen-pydantic"
+      release_tag:
+        description: "Existing release tag to publish (e.g. typespec-sdkgen@0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    if: vars.RELEASES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Only a push can cut a release. A manual dispatch skips this step and goes
+      # straight to selecting the package to republish.
+      - name: Run release-please
+        if: github.event_name == 'push'
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          manifest-file: .release-please-manifest.json
+          config-file: release-please-config.json
+
+      # On push: every package release-please just released. On dispatch: the selected
+      # package and tag.
+      - name: Select packages to publish
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          DISPATCH_PACKAGE: ${{ inputs.package }}
+          DISPATCH_TAG: ${{ inputs.release_tag }}
+          SDKGEN_TAG: ${{ steps.release.outputs['packages/sdkgen--release_created'] == 'true' && steps.release.outputs['packages/sdkgen--tag_name'] || '' }}
+          ZOD_TAG: ${{ steps.release.outputs['packages/sdkgen-zod--release_created'] == 'true' && steps.release.outputs['packages/sdkgen-zod--tag_name'] || '' }}
+          PYDANTIC_TAG: ${{ steps.release.outputs['packages/sdkgen-pydantic--release_created'] == 'true' && steps.release.outputs['packages/sdkgen-pydantic--tag_name'] || '' }}
+        run: |
+          selected=$(jq -cn --arg event "$EVENT" --arg pkg "$DISPATCH_PACKAGE" --arg tag "$DISPATCH_TAG" '
+            [ {package: "typespec-sdkgen",          directory: "packages/sdkgen",          environment: "npm-sdkgen",          release_tag: env.SDKGEN_TAG},
+              {package: "typespec-sdkgen-zod",      directory: "packages/sdkgen-zod",      environment: "npm-sdkgen-zod",      release_tag: env.ZOD_TAG},
+              {package: "typespec-sdkgen-pydantic", directory: "packages/sdkgen-pydantic", environment: "npm-sdkgen-pydantic", release_tag: env.PYDANTIC_TAG} ]
+            | if $event == "workflow_dispatch"
+              then map(select(.package == $pkg) | .release_tag = $tag)
+              else map(select(.release_tag != "")) end')
+          echo "Publishing: $selected"
+          echo "matrix=$selected" >> "$GITHUB_OUTPUT"
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+
+  # Tags created with GITHUB_TOKEN don't trigger other workflows, so publishing runs
+  # here instead of `on: release`.
+  publish-npm:
+    needs: release-please
+    if: vars.RELEASES_ENABLED == 'true' && needs.release-please.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.release-please.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    # npm's trusted publisher for each package is bound to this file plus the package's
+    # own environment.
+    environment:
+      name: ${{ matrix.environment }}
+      url: https://www.npmjs.com/package/${{ matrix.package }}
+    permissions:
+      contents: read
+      id-token: write # OIDC token for npm trusted publishing and provenance
+    env:
+      PACKAGE: ${{ matrix.package }}
+      RELEASE_TAG: ${{ matrix.release_tag }}
+    steps:
+      # A manual retry could name another package's tag; reject it before checking out.
+      - name: Validate release tag
+        run: |
+          tag_pattern="^${PACKAGE}@[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$"
+          if [[ ! "$RELEASE_TAG" =~ $tag_pattern ]]; then
+            echo "::error::release_tag must look like '${PACKAGE}@X.Y.Z'. Got: $RELEASE_TAG"
+            exit 1
+          fi
+
+      # refs/tags/ pins the checkout to the tag namespace, so a branch of the same name
+      # can't be substituted.
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ matrix.release_tag }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Builds every package (the emitters load typespec-sdkgen's dist/) and runs every check.
+      - name: Run checks
+        run: pnpm check
+
+      # pnpm resolves `catalog:` and `workspace:` specs in the published manifest.
+      # --no-git-checks: the checkout is a detached tag, not main.
+      - name: Publish to npm
+        working-directory: ${{ matrix.directory }}
+        run: pnpm publish --provenance --access public --no-git-checks

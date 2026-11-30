@@ -1,0 +1,5 @@
+{
+  "packages/sdkgen": "0.0.0",
+  "packages/sdkgen-zod": "0.0.0",
+  "packages/sdkgen-pydantic": "0.0.0"
+}
