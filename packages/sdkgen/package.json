@@ -1,22 +1,25 @@
 {
   "name": "typespec-sdkgen",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "description": "The shared base for the SdkGen emitters: SdkGen.* decorators, and buildAllDefinitions(), which turns a TypeSpec program into what each emitter generates from. Not an emitter.",
   "keywords": [
-    "TODO: decide with the package names (Billy's decisions 6-9)",
     "typespec",
     "typespec-library",
     "sdk",
     "zod",
     "pydantic"
   ],
-  "license": "TODO: decide (Billy's decision 8)",
+  "license": "MIT",
+  "author": "Billy Daly",
   "repository": {
     "type": "git",
-    "url": "TODO: decide the GitHub org and repo (Billy's decision 6)",
+    "url": "git+https://github.com/widal001/typespec-sdkgen.git",
     "directory": "packages/sdkgen"
+  },
+  "homepage": "https://github.com/widal001/typespec-sdkgen/tree/main/packages/sdkgen#readme",
+  "bugs": {
+    "url": "https://github.com/widal001/typespec-sdkgen/issues"
   },
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
@@ -32,7 +35,8 @@
     "dist/src",
     "src",
     "lib",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",

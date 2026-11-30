@@ -1,21 +1,24 @@
 {
   "name": "typespec-sdkgen-zod",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
   "description": "TypeSpec emitter for versioned Zod schemas and route tables, with SdkGen.Zod decorators (generated output contract v1).",
   "keywords": [
-    "TODO: decide with the package names (Billy's decisions 6-9)",
     "typespec",
     "typespec-emitter",
     "zod",
     "typescript"
   ],
-  "license": "TODO: decide (Billy's decision 8)",
+  "license": "MIT",
+  "author": "Billy Daly",
   "repository": {
     "type": "git",
-    "url": "TODO: decide the GitHub org and repo (Billy's decision 6)",
+    "url": "git+https://github.com/widal001/typespec-sdkgen.git",
     "directory": "packages/sdkgen-zod"
+  },
+  "homepage": "https://github.com/widal001/typespec-sdkgen/tree/main/packages/sdkgen-zod#readme",
+  "bugs": {
+    "url": "https://github.com/widal001/typespec-sdkgen/issues"
   },
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
@@ -31,7 +34,8 @@
     "dist/src",
     "src",
     "lib",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && alloy build",

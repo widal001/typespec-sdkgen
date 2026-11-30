@@ -1,13 +1,14 @@
 name: "CD - Release"
 
-# Inert until the first release is decided. Three things keep it from publishing:
+# Off for now. Two things keep this workflow from publishing:
 #   1. Every job runs only when the repository variable RELEASES_ENABLED is "true".
 #   2. No npm trusted publisher exists for these packages, and the workflow has no npm token.
-#   3. Every package is `"private": true`, which npm refuses to publish.
-# TODO before the first release: settle the GitHub org, the npm scope and the package
-# names (here, in release-please-config.json and in each package.json); add a trusted
-# publisher on npm for each package, bound to this file and its environment; remove the
-# `private` flags; then set RELEASES_ENABLED.
+# To turn it on: add a trusted publisher on npm for each package, bound to this file and
+# its environment, then set RELEASES_ENABLED.
+#
+# The packages are at 0.0.0 in the repo, so release-please's first release is 0.1.0.
+# Alphas before then are published by hand from a clean checkout, with the version set
+# locally and not committed.
 
 on:
   push:
