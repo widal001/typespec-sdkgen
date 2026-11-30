@@ -1,0 +1,31 @@
+{
+  "$comment": "Strings each built-in TypeSpec scalar accepts and rejects as a route query parameter, the same in every emitter. Keys are the query parameter names of the route expected.json names under `parameters`. An accepted integer, number or boolean parses to the JSON value of its string (\"5\" -> 5, \"true\" -> true); other accepted values stay as they are. Request bodies stay strict: see scalar-cases.json.",
+  "string": {
+    "accepts": ["x", ""],
+    "rejects": [5]
+  },
+  "integer": {
+    "accepts": ["5", "-5", "0"],
+    "rejects": ["5.5", "5.0", "+5", " 5", "5 ", "1e3", "0x10", "abc", "", 5]
+  },
+  "int32": {
+    "accepts": ["2147483647", "-2147483648"],
+    "rejects": ["2147483648", "5.5", 5]
+  },
+  "float64": {
+    "accepts": ["5", "5.5", "-0.25"],
+    "rejects": ["5.", ".5", "1e3", "+5", "NaN", "Infinity", "abc", "", 5.5]
+  },
+  "boolean": {
+    "accepts": ["true", "false"],
+    "rejects": ["True", "TRUE", "1", "0", "yes", "", true]
+  },
+  "plainDate": {
+    "accepts": ["2021-01-01"],
+    "rejects": ["2021-01-01T00:00:00Z", "20210101"]
+  },
+  "utcDateTime": {
+    "accepts": ["2021-01-01T00:00:00Z"],
+    "rejects": ["2021-01-01", "2021-01-01T00:00:00"]
+  }
+}

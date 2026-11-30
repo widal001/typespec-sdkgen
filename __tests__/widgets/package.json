@@ -1,0 +1,14 @@
+{
+  "name": "@typespec-sdkgen/widgets",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Widgets: a small versioned TypeSpec spec the tests generate from, with the expected output (expected.json) and payloads (cases/).",
+  "type": "module",
+  "tspMain": "main.tsp",
+  "dependencies": {
+    "@typespec/compiler": "catalog:",
+    "@typespec/http": "catalog:",
+    "@typespec/versioning": "catalog:"
+  }
+}

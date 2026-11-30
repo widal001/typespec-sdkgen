@@ -1,0 +1,22 @@
+{
+  "name": "@typespec-sdkgen/conformance",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The conformance suites every emitter's output runs: ts/ for Zod (vitest), py/ for Pydantic (pytest). They take the expected output as input.",
+  "type": "module",
+  "exports": {
+    "./ts": "./ts/index.ts"
+  },
+  "dependencies": {
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "catalog:"
+  }
+}

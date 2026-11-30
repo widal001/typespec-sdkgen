@@ -1,0 +1,106 @@
+{
+  "$comment": "What every emitter's output for sdkgen.tsp must contain, read by both conformance suites (__tests__/conformance). Names are the spec's: TypeScript adds a Schema suffix. Version-ranged lists name what every version has (`all`), and what a version adds or removes (`added`, `removed`). Payload files are in cases/.",
+  "versions": ["1.0.0", "2.0.0", "3.0.0"],
+  "exports": {
+    "all": [
+      "ScalarSamples", "HealthReport",
+      "Uuid", "IsoDate", "IsoTime", "DecimalString",
+      "Price", "CustomField", "CustomFieldType", "IdentifierT",
+      "EventBase", "OneDay", "Span", "Event", "Schedule", "DateFilter", "Part",
+      "WidgetStatusOptions", "StatusT", "WidgetStatus", "Size",
+      "WidgetBase", "WidgetDetails", "WidgetUpdate", "WidgetPatchData", "WidgetPatchPriceOrCreate", "WidgetSearch",
+      "PaginatedBodyParams", "PaginatedResultsInfo",
+      "Success", "OkT", "CreatedT", "PaginatedT", "SortedT", "FilteredT", "Error", "WithVersionErrors"
+    ],
+    "added": {
+      "2.0.0": ["SkuId", "WidgetIds", "Gadget", "VersionErrorDetail", "VersionNotSupported", "VersionGone", "VersionError"]
+    },
+    "removed": {}
+  },
+  "notExported": ["Versions", "WidgetRoutes", "Headers", "PaginatedQueryParams"],
+  "extensible": {
+    "all": ["WidgetBase"],
+    "added": {},
+    "removed": {}
+  },
+  "customFields": [
+    { "version": "3.0.0", "schema": "WidgetBase", "payload": "widget.v3.json", "field": "warranty", "fieldSchema": "CustomField" }
+  ],
+  "examples": [
+    { "schema": "Uuid", "examples": ["30a12e5e-5940-4c08-921c-17a8960fcf4b"] },
+    { "schema": "DecimalString", "examples": ["100", "100.5", "-100.5"] },
+    { "schema": "Price", "examples": [{ "amount": "10.50", "currency": "USD" }, { "amount": "-5", "currency": "EUR" }] }
+  ],
+  "patternMessages": [
+    { "schema": "DecimalString", "value": "abc", "message": "Must be a valid decimal number represented as a string" }
+  ],
+  "routes": {
+    "all": [
+      { "group": "widgets", "operation": "list", "method": "GET", "path": "/widgets" },
+      { "group": "widgets", "operation": "read", "method": "GET", "path": "/widgets/{widgetId}" },
+      { "group": "widgets", "operation": "search", "method": "POST", "path": "/widgets/search" },
+      { "group": "widgets", "operation": "update", "method": "PATCH", "path": "/widgets/{widgetId}" },
+      { "group": "health", "operation": "check", "method": "GET", "path": "/health" },
+      { "group": "samples", "operation": "list", "method": "GET", "path": "/samples" },
+      { "group": "samples", "operation": "read", "method": "GET", "path": "/samples/{id}" },
+      { "group": "samples", "operation": "search", "method": "POST", "path": "/samples/search" }
+    ],
+    "added": {
+      "2.0.0": [{ "group": "gadgets", "operation": "create", "method": "POST", "path": "/gadgets" }]
+    },
+    "removed": {
+      "2.0.0": [{ "group": "widgets", "operation": "legacyList", "method": "GET", "path": "/widgets/legacy" }]
+    }
+  },
+  "wireBehavior": {
+    "roundTrips": [
+      { "version": "1.0.0", "schema": "WidgetBase", "payload": "widget.v1.json" },
+      { "version": "2.0.0", "schema": "WidgetBase", "payload": "widget.v2.json" },
+      { "version": "3.0.0", "schema": "WidgetBase", "payload": "widget.v3.json" },
+      { "version": "3.0.0", "schema": "WidgetDetails", "payload": "widget.v3.json" },
+      { "version": "1.0.0", "schema": "HealthReport", "payload": "health-report.json" }
+    ],
+    "olderPayloadParsesAsNewer": [
+      { "version": "2.0.0", "schema": "WidgetBase", "payload": "widget.v1.json" }
+    ],
+    "laterPropertiesDroppedByOlder": [
+      { "version": "1.0.0", "schema": "WidgetBase", "payload": "widget.v2.json", "properties": ["ids"] }
+    ],
+    "timestampsNeedTimezone": [
+      {
+        "version": "3.0.0", "schema": "WidgetBase", "payload": "widget.v3.json", "property": "createdAt",
+        "accepts": ["2026-01-10T12:00:00Z", "2026-01-10T07:00:00-05:00"],
+        "rejects": ["2026-01-10T12:00:00"]
+      }
+    ],
+    "optionalPropertiesDropNull": [
+      { "version": "3.0.0", "schema": "WidgetSearch", "payload": "widget-search.json", "properties": ["pagination", "schedule"] }
+    ],
+    "optionalPropertiesRejectNull": [
+      { "version": "3.0.0", "schema": "WidgetBase", "payload": "widget.v3.json", "properties": ["description", "keyDates"] }
+    ],
+    "valid": [
+      { "version": "3.0.0", "schema": "CustomField", "value": { "name": "x", "fieldType": "string", "value": null }, "reason": "null where the spec allows it" },
+      { "version": "3.0.0", "schema": "Event", "value": { "kind": "span", "name": "Sale", "from": "2026-02-01", "to": "2026-02-14" }, "reason": "the variant its discriminator names" },
+      { "version": "2.0.0", "schema": "VersionError", "value": { "status": 410, "message": "Version 1.0.0 is no longer served" }, "reason": "one variant's body when the variants differ only by HTTP status code" },
+      { "version": "2.0.0", "schema": "VersionError", "value": { "status": 400, "detail": { "requested": "9.0.0", "supported": ["2.0.0"] } }, "reason": "the other variant's body when the variants differ only by HTTP status code" }
+    ],
+    "invalid": [
+      { "version": "3.0.0", "schema": "Event", "value": { "kind": "oneDay", "name": "Launch", "from": "2026-01-01", "to": "2026-02-01" }, "reason": "fields of a variant other than the one its discriminator names" },
+      { "version": "3.0.0", "schema": "SkuId", "value": { "registry": { "code": "sku:eu" }, "id": "SKU-1" }, "reason": "a registry code other than the template instance's literal" }
+    ]
+  },
+  "scalars": { "version": "3.0.0", "schema": "ScalarSamples", "cases": "scalar-cases.json" },
+  "parameters": {
+    "version": "3.0.0",
+    "cases": "parameter-cases.json",
+    "parsesToJson": ["integer", "int32", "float64", "boolean"],
+    "query": { "group": "samples", "operation": "list" },
+    "path": { "group": "samples", "operation": "read", "value": { "id": "7" }, "parsed": { "id": 7 } },
+    "body": {
+      "group": "samples", "operation": "search",
+      "accepts": [{ "page": 2, "flag": true }],
+      "rejects": [{ "page": "2" }, { "flag": "true" }]
+    }
+  }
+}

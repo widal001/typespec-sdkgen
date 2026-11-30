@@ -1,0 +1,43 @@
+{
+  "$comment": "Values each built-in TypeSpec scalar accepts and rejects in a request or response body, the same in every emitter (Python accepts what Zod accepts, nothing more). Keys are wire property names of the schema expected.json names under `scalars`, one per scalar.",
+  "string": {
+    "accepts": ["x", ""],
+    "rejects": [5, true]
+  },
+  "boolean": {
+    "accepts": [true, false],
+    "rejects": [1, 0, "true"]
+  },
+  "integer": {
+    "accepts": [5, -5, 5.0],
+    "rejects": [5.5, true, "5"]
+  },
+  "int32": {
+    "accepts": [5, 2147483647, -2147483648],
+    "rejects": [2147483648, 5.5, true, "5"]
+  },
+  "float64": {
+    "accepts": [5, 5.5, -0.25],
+    "rejects": [true, "5", "5.5"]
+  },
+  "plainDate": {
+    "accepts": ["2021-01-01", "2024-02-29"],
+    "rejects": ["2021-01-01T00:00:00Z", "2021-02-30", "20210101", "2021-1-1", 1609459200]
+  },
+  "plainTime": {
+    "accepts": ["14:30", "14:30:00", "14:30:00.123", "14:30:00Z", "14:30:00+01:00"],
+    "rejects": ["24:00", "14:30:00 ", 3600]
+  },
+  "utcDateTime": {
+    "accepts": ["2021-01-01T00:00:00Z", "2021-01-01T00:00:00.5-05:00", "2021-01-01T10:00:00+01:00"],
+    "rejects": ["2021-01-01T00:00:00", "2021-01-01 00:00:00Z", "2021-01-01T00:00Z", "2021-01-01", 1609459200]
+  },
+  "offsetDateTime": {
+    "accepts": ["2021-01-01T00:00:00Z", "2021-01-01T10:00:00+01:00"],
+    "rejects": ["2021-01-01T00:00:00", "2021-01-01 00:00:00Z", "2021-01-01", 1609459200]
+  },
+  "dateOrTimestamp": {
+    "accepts": ["2021-01-01", "2021-01-01T00:00:00Z", "2021-01-01T10:00:00+01:00"],
+    "rejects": ["2021-01-01T00:00:00", "14:30:00", 1609459200]
+  }
+}

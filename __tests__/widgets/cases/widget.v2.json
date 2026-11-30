@@ -1,0 +1,59 @@
+{
+  "id": "018f2e77-3a4b-7c1d-9e2f-abcdef123456",
+  "name": "Sprocket",
+  "description": "A toothed wheel",
+  "status": {
+    "value": "active"
+  },
+  "size": 1,
+  "price": {
+    "amount": "10.50",
+    "currency": "USD"
+  },
+  "colour": "red",
+  "weight": 3,
+  "legacyCode": "SPR-1",
+  "parts": [
+    {
+      "name": "hub",
+      "subparts": [
+        {
+          "name": "bearing"
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "opensAt": "09:00:00"
+  },
+  "keyDates": [
+    {
+      "kind": "oneDay",
+      "name": "Launch",
+      "on": "2026-01-10"
+    },
+    {
+      "kind": "span",
+      "name": "Sale",
+      "from": "2026-02-01",
+      "to": "2026-02-14"
+    }
+  ],
+  "customFields": {
+    "warranty": {
+      "name": "warranty",
+      "fieldType": "string",
+      "value": "2 years"
+    }
+  },
+  "createdAt": "2026-01-10T12:00:00Z",
+  "lastModifiedAt": "2026-01-11T08:30:00-05:00",
+  "ids": {
+    "sku:us": {
+      "registry": {
+        "code": "sku:us"
+      },
+      "id": "SKU-1"
+    }
+  }
+}
