@@ -6,6 +6,6 @@
     "build": "pnpm -r --if-present run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r --if-present run build && pnpm -r run test",
-    "check": "pnpm -r --if-present run build && pnpm -r run typecheck && pnpm -r run test"
+    "check": "pnpm -r --if-present run build && pnpm -r run typecheck && pnpm -r run test && node scripts/check-packed-files.mjs"
   }
 }

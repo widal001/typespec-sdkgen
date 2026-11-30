@@ -19,5 +19,5 @@ Needs Node 22, pnpm and [uv](https://docs.astral.sh/uv/) (for the Python checks)
 
 ```sh
 pnpm install
-pnpm check    # build, type-check and test every package
+pnpm check    # build, type-check and test every package, then check what each would publish
 ```

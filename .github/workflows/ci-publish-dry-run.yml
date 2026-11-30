@@ -1,0 +1,50 @@
+name: "CI - Publish (dry run)"
+
+# Packs each package as `pnpm publish` would, to catch a broken manifest or missing files
+# before a release, and checks that no test code or fixtures would be published. Nothing
+# is uploaded.
+
+on:
+  pull_request:
+    paths:
+      - "packages/**"
+      - "pnpm-workspace.yaml"
+      - "pnpm-lock.yaml"
+      - "scripts/check-packed-files.mjs"
+      - ".github/workflows/ci-publish-dry-run.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        directory: [packages/sdkgen, packages/sdkgen-zod, packages/sdkgen-pydantic]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm -r run build
+
+      - name: Pack
+        working-directory: ${{ matrix.directory }}
+        run: pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Check no tests or fixtures are packed
+        run: node scripts/check-packed-files.mjs ${{ matrix.directory }}
