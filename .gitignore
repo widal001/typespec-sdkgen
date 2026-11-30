@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tsp-output/
+coverage/
+.venv/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+.DS_Store

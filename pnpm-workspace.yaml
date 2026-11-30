@@ -1,0 +1,21 @@
+packages:
+  - packages/*
+  - __tests__/*
+
+catalog:
+  "@typespec/compiler": ^1.18.0
+  "@typespec/http": ^1.18.0
+  "@typespec/versioning": ^0.88.0
+  "@typespec/json-schema": ^1.18.0
+  "@typespec/openapi": ^1.18.0
+  "@typespec/openapi3": ^1.18.0
+  "@typespec/rest": ^0.88.0
+  # Alloy versions must match @typespec/emitter-framework's peer ranges exactly; duplicate alloy copies break rendering contexts.
+  "@typespec/emitter-framework": ~0.22.0
+  "@alloy-js/core": ~0.25.0
+  "@alloy-js/typescript": ~0.25.0
+  "@alloy-js/cli": ~0.25.0
+  "@alloy-js/rollup-plugin": ^0.2.0
+  typescript: ^5.9.0
+  vitest: ^5.1.0
+  zod: ^4.6.7
