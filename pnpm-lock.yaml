@@ -105,6 +105,36 @@ importers:
         specifier: ^2.8.0
         version: 2.9.1
 
+  packages/sdkgen-pydantic:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.0
+        version: 22.20.7
+      '@typespec-sdkgen/conformance':
+        specifier: workspace:*
+        version: link:../../__tests__/conformance
+      '@typespec-sdkgen/widgets':
+        specifier: workspace:*
+        version: link:../../__tests__/widgets
+      '@typespec/compiler':
+        specifier: 'catalog:'
+        version: 1.18.0(@types/node@22.20.7)
+      '@typespec/http':
+        specifier: 'catalog:'
+        version: 1.18.0(@typespec/compiler@1.18.0(@types/node@22.20.7))
+      '@typespec/versioning':
+        specifier: 'catalog:'
+        version: 0.88.0(@typespec/compiler@1.18.0(@types/node@22.20.7))
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      typespec-sdkgen:
+        specifier: workspace:*
+        version: link:../sdkgen
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
+
   packages/sdkgen-zod:
     dependencies:
       '@alloy-js/core':
