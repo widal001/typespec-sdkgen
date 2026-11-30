@@ -1,0 +1,61 @@
+{
+  "name": "typespec-sdkgen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The shared base for the SdkGen emitters: SdkGen.* decorators, and buildAllDefinitions(), which turns a TypeSpec program into what each emitter generates from. Not an emitter.",
+  "keywords": [
+    "TODO: decide with the package names (Billy's decisions 6-9)",
+    "typespec",
+    "typespec-library",
+    "sdk",
+    "zod",
+    "pydantic"
+  ],
+  "license": "TODO: decide (Billy's decision 8)",
+  "repository": {
+    "type": "git",
+    "url": "TODO: decide the GitHub org and repo (Billy's decision 6)",
+    "directory": "packages/sdkgen"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "typespec": "./lib/main.tsp",
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "tspMain": "lib/main.tsp",
+  "files": [
+    "dist/src",
+    "src",
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@typespec/compiler": ">=1.17.0 <2.0.0",
+    "@typespec/http": ">=1.17.0 <2.0.0",
+    "@typespec/versioning": ">=0.87.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@typespec-sdkgen/widgets": "workspace:*",
+    "@typespec/compiler": "catalog:",
+    "@typespec/http": "catalog:",
+    "@typespec/openapi3": "catalog:",
+    "@typespec/versioning": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "yaml": "^2.8.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
