@@ -1,0 +1,67 @@
+{
+  "name": "typespec-sdkgen-zod",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeSpec emitter for versioned Zod schemas and route tables, with SdkGen.Zod decorators (generated output contract v1).",
+  "keywords": [
+    "TODO: decide with the package names (Billy's decisions 6-9)",
+    "typespec",
+    "typespec-emitter",
+    "zod",
+    "typescript"
+  ],
+  "license": "TODO: decide (Billy's decision 8)",
+  "repository": {
+    "type": "git",
+    "url": "TODO: decide the GitHub org and repo (Billy's decision 6)",
+    "directory": "packages/sdkgen-zod"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "typespec": "./lib/main.tsp",
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "tspMain": "lib/main.tsp",
+  "files": [
+    "dist/src",
+    "src",
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && alloy build",
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@alloy-js/core": "catalog:",
+    "@alloy-js/typescript": "catalog:",
+    "@typespec/emitter-framework": "catalog:"
+  },
+  "peerDependencies": {
+    "@typespec/compiler": ">=1.18.0 <2.0.0",
+    "typespec-sdkgen": "workspace:^"
+  },
+  "devDependencies": {
+    "@alloy-js/cli": "catalog:",
+    "@alloy-js/rollup-plugin": "catalog:",
+    "@types/node": "^22.20.0",
+    "@typespec-sdkgen/conformance": "workspace:*",
+    "@typespec-sdkgen/widgets": "workspace:*",
+    "@typespec/compiler": "catalog:",
+    "@typespec/http": "catalog:",
+    "@typespec/versioning": "catalog:",
+    "typescript": "catalog:",
+    "typespec-sdkgen": "workspace:*",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
